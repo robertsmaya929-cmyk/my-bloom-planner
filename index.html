@@ -100,7 +100,17 @@ img{max-width:100%}.tile img,.sem,.ano img,.capa img{display:block;width:100%;as
 @keyframes splashChega{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#splash,.splash-miolo{transition:none;animation:none}}
 
+
+.ciclo-legenda{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--suave);margin:10px 0}.ciclo-legenda span{display:inline-flex;align-items:center;gap:5px}.ciclo-ponto{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rosa-antigo)}.ciclo-ponto.prev{background:transparent;border:2px dashed var(--rosa)}.ciclo-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.ciclo-cal small{padding:4px 0}.ciclo-dia{padding:8px 0;border-radius:12px;background:var(--creme);font-size:.88rem}.ciclo-dia.fluxo{background:var(--blush);color:var(--rosa);font-weight:800}.ciclo-dia.previsto{outline:1px dashed var(--rosa);outline-offset:-2px}.ciclo-nota{background:var(--blush);padding:12px;border-radius:12px;color:var(--cacau);font-size:.88rem}
+
 </style>
+
+<meta name="theme-color" content="#f3dfe2">
+<meta name="description" content="My Bloom Planner — um cantinho só seu para organizar a vida, as finanças e seu pequeno mundo.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
 </head>
 <body>
 <div id="splash" role="dialog" aria-label="Boas-vindas ao My Bloom Planner">
@@ -120,7 +130,7 @@ img{max-width:100%}.tile img,.sem,.ano img,.capa img{display:block;width:100%;as
 <script>
 /* ===== 3. CONFIGURAÇÃO: áreas e módulos ===== */
 const AREAS={
- vida:{nome:'My Life',desc:'Rotina, estudos, saúde e planos',modulos:['Plano do dia','Plano da semana','Plano do mês','Plano do ano','Tarefas','Lembretes','Rotina','Estudos','Trabalho','Metas','Saúde','Autocuidado','Diário']},
+ vida:{nome:'My Life',desc:'Rotina, estudos, saúde e planos',modulos:['Plano do dia','Plano da semana','Plano do mês','Plano do ano','Tarefas','Lembretes','Rotina','Estudos','Trabalho','Metas','Saúde','Ciclo menstrual','Autocuidado','Diário']},
  dinheiro:{nome:'My Money',desc:'Receitas, despesas, cartões e metas',modulos:['Receitas','Despesas','Cartões','Faturas','Parcelamentos','Contas','Metas financeiras','Orçamento','Categorias']},
  mundo:{nome:'My Little World',desc:'Hobbies, histórias, músicas e memórias',modulos:['My Music Diary','Hobbies','Vision board','Livros','Mangás','K-pop','Músicas favoritas','Doramas','Filmes','Séries','Animes','Wishlist','Coleções','Memórias']}
 };
@@ -128,7 +138,7 @@ const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 
 /* ===== 4. DADOS: único lugar que lê e grava ===== */
 const Store=(()=>{
- const COLS=['tarefas','intencoes','perfil','compromissos','materias','aulas','entregas','projetos','metas','habitos','marcas','agua','sono','humor','exercicios','diario','lancamentos','categorias','cartoes','faturas','contas','economias','orcamentos','hobbies','visao','leituras','assistir','artistas','photocards','musica','cancoes','desejos','colecoes','itens','memorias'],dados={},fila={},ouvintes=[];
+ const COLS=['tarefas','intencoes','perfil','compromissos','materias','aulas','entregas','projetos','metas','habitos','marcas','agua','sono','humor','exercicios','ciclos','sintomas','diario','lancamentos','categorias','cartoes','faturas','contas','economias','orcamentos','hobbies','visao','leituras','assistir','artistas','photocards','musica','cancoes','desejos','colecoes','itens','memorias'],dados={},fila={},ouvintes=[];
  COLS.forEach(c=>dados[c]={});
  let modo='carregando',db,base;
  const avisar=()=>ouvintes.forEach(f=>f());
@@ -292,6 +302,8 @@ const T={
  sono:['sono',DT,'horas!|Horas dormidas|number','qualidade|Qualidade|sel|Boa,Regular,Ruim'],
  humor:['humor',DT,'humor|Humor|sel|Feliz,Calma,Cansada,Ansiosa,Triste','nota|Observação|area'],
  exercicios:['exercício',DT,'atividade!|Atividade','minutos!|Minutos|number'],
+ ciclos:['registro menstrual','inicio!|Início da menstruação|date','fim|Último dia da menstruação|date','fluxo|Intensidade do fluxo|sel|Leve,Moderado,Intenso','sintomas|Sintomas|area','observacoes|Observações|area'],
+ sintomas:['registro do ciclo',DT,'sintomas!|Sintomas|area','intensidade|Intensidade|sel|Leve,Moderada,Intensa','humor|Humor|sel|Bem,Estável,Sensível,Irritada,Triste,Cansada','observacoes|Observações|area'],
  diario:['anotação',DT,'tipo|Tipo|sel|Diário,Pensamento,Gratidão,Anotação livre','titulo|Título','texto!|Texto|area'],
  lancamentos:['lançamento','natureza|Tipo|sel|Despesa,Receita','descricao!|Descrição','valor!|Valor (R$)|money',DT,CAT,'classe|Despesa fixa ou variável|sel|Variável,Fixa','cartao|Cartão (só despesas)|sel|@cartoes','parcelas|Parcelas no cartão|number'],
  categorias:['categoria','nome!|Nome'],
@@ -406,6 +418,21 @@ function lancs(nat){
 }
 const BASE={'Finanças':['Moradia','Alimentação','Transporte','Saúde','Estudos','Lazer','Beleza','Salário','Outros'],Tarefas:['Pessoal','Estudos','Trabalho','Casa','Saúde'],'Vision board':['Pessoal','Viagens','Carreira'],'Música':['Geral'],Wishlist:['Geral','Beleza','Moda','Livros'],'Coleções':['Geral']};
 const cats=(a='Finanças')=>[...new Set([...BASE[a],...L('categorias').filter(c=>(c.area||'Finanças')===a).map(c=>c.nome)])];
+function cicloMenstrual(){
+ const ciclos=L('ciclos').sort((a,b)=>a.inicio.localeCompare(b.inicio));
+ const sintomas=L('sintomas').sort((a,b)=>b.data.localeCompare(a.data));
+ const inicios=ciclos.map(x=>x.inicio).filter(Boolean).sort();
+ const intervalos=[];for(let i=1;i<inicios.length;i++){const n=Math.round((D(inicios[i])-D(inicios[i-1]))/864e5);if(n>=15&&n<=60)intervalos.push(n)}
+ const media=intervalos.length?Math.round(intervalos.reduce((a,b)=>a+b,0)/intervalos.length):null;
+ const ultimo=inicios.at(-1),previsao=ultimo&&media?mais(ultimo,media):null;
+ const cicloAtual=ciclos.at(-1),m=U.mes,primeiro=D(m+'-01').getDay(),dias=fim(m);
+ const emFluxo=d=>ciclos.some(x=>x.inicio<=d&&d<=(x.fim||x.inicio));
+ const diasHtml=SEM.map(x=>`<small>${x.slice(0,1)}</small>`).join('')+'<span></span>'.repeat(primeiro)+Array.from({length:dias},(_,i)=>{const d=noMes(m,i+1),fluxo=emFluxo(d),prev=previsao===d;return `<span class="ciclo-dia${fluxo?' fluxo':''}${prev?' previsto':''}">${i+1}${prev?' ·':''}</span>`}).join('');
+ return `<section class="cartao"><h2>Meu ciclo ♡</h2><p class="nota">Registre suas datas e observe seus padrões com calma. As previsões são estimativas e não servem como método contraceptivo.</p><div class="stats"><div><strong>${ciclos.length}</strong><small>registros menstruais</small></div><div><strong>${media?media+' dias':'—'}</strong><small>duração média entre inícios</small></div></div><div class="seg">${bt('‹','mes|-1')}<b>${nomeMes(m)}</b>${bt('›','mes|1')}</div><div class="ciclo-cal">${diasHtml}</div><div class="ciclo-legenda"><span><i class="ciclo-ponto"></i> Menstruação registrada</span><span><i class="ciclo-ponto prev"></i> Próximo início estimado</span></div>${previsao?`<p><b>Próximo início estimado:</b> ${br(previsao)}</p>`:'<p class="nota">Registre pelo menos dois inícios para começar a estimar o intervalo médio do seu ciclo.</p>'}</section>`+
+ card('Registrar menstruação',ul(ciclos.slice().reverse().map(x=>li(br(x.inicio),[x.fim?'Até '+br(x.fim):'Término não informado',x.fluxo?'Fluxo '+x.fluxo:'',x.sintomas].filter(Boolean).join(' · '),ed('ciclos',x.id))),'Nenhum ciclo registrado ainda.')+bt('+ Registrar menstruação','novo|ciclos'))+
+ card('Sintomas e humor',ul(sintomas.slice(0,12).map(x=>li(br(x.data),[x.sintomas,x.intensidade?'Intensidade '+x.intensidade:'',x.humor].filter(Boolean).join(' · '),ed('sintomas',x.id))),'Nenhum registro por enquanto.')+bt('+ Registrar sintomas','novo|sintomas'))+
+ `<p class="ciclo-nota">♡ Seus registros ajudam a acompanhar seu próprio histórico, mas não substituem orientação de um profissional de saúde. Ciclos podem variar de um mês para outro.</p>`;
+}
 const P={
  'vida-tarefas':()=>seg('sit',[['Pendentes','Pendentes'],['Concluídas','Concluídas']])+card(U.sit,ul(ordem(L('tarefas').filter(t=>!!t.feita===(U.sit==='Concluídas'))).map(tarefa)),'novo|tarefas'),
  'vida-lembretes':()=>card('Lembretes',ul(lembretes().map(x=>li(x.nome,br(x.d))),'Nenhum lembrete agora.')+'<p class="nota">Aparecem quando você abre o app. Ele não envia notificações.</p>'),
@@ -414,7 +441,8 @@ const P={
  'vida-estudos':()=>card('Matérias',ul(L('materias').map(x=>li(x.nome,x.professor||'',ed('materias',x.id)))),'novo|materias')+card('Cronograma',ul(L('aulas').sort((a,b)=>SEM.indexOf(a.dia)-SEM.indexOf(b.dia)||a.hora.localeCompare(b.hora)).map(x=>li(Store.ler('materias')[x.materia]?.nome||'Matéria excluída',`${x.dia}, ${x.hora}`,ed('aulas',x.id)))),'novo|aulas')+card('Provas, trabalhos e atividades',ul(ordem(L('entregas')).map(x=>li(x.titulo,[x.tipo,Store.ler('materias')[x.materia]?.nome,br(x.data),x.situacao].filter(Boolean).join(', '),ed('entregas',x.id)))),'novo|entregas'),
  'vida-trabalho':()=>card('Projetos',ul(L('projetos').map(x=>{const t=L('tarefas').filter(t=>t.projeto===x.id);return li(x.nome,[x.situacao,br(x.data),`${t.filter(y=>y.feita).length}/${t.length} tarefas`].filter(Boolean).join(', '),ed('projetos',x.id))})),'novo|projetos')+card('Tarefas profissionais',ul(ordem(L('tarefas').filter(t=>t.categoria==='Trabalho'&&!t.feita)).map(tarefa)),'novo|tarefas|categoria|Trabalho'),
  'vida-metas':()=>card('Metas pessoais',ul(L('metas').map(x=>li(x.titulo,`${+x.progresso||0}%${x.data?', até '+br(x.data):''}`,ed('metas',x.id))+barra(+x.progresso,100))),'novo|metas'),
- 'vida-saude':()=>{const a=Store.ler('agua')[HJ()]?.ml||0;return card('Água hoje',`<p class="grande">${a} ml</p>`+bt('+250 ml','agua|250')+' '+bt('−250 ml','agua|-250','leve')+ul(L('agua').sort((x,y)=>y.id.localeCompare(x.id)).slice(0,7).map(x=>li(br(x.id),x.ml+' ml'))))+[['sono','Sono',x=>[x.horas+' h',x.qualidade]],['humor','Humor',x=>[x.humor,x.nota]],['exercicios','Exercícios',x=>[x.atividade,x.minutos+' min']]].map(([c,t,f])=>card(t,ul(ordem(L(c)).reverse().map(x=>li(br(x.data),f(x).filter(Boolean).join(', '),ed(c,x.id)))),'novo|'+c)).join('')+card('Consultas',ul(ordem(L('compromissos').filter(x=>x.tipo==='Consulta')).map(x=>li(x.titulo,br(x.data),ed('compromissos',x.id)))),'novo|compromissos|tipo|Consulta')},
+ 'vida-ciclo-menstrual':()=>cicloMenstrual(),
+ 'vida-saude':()=>{const a=Store.ler('agua')[HJ()]?.ml||0;return card('Água hoje',`<p class="grande">${a} ml</p>`+bt('+250 ml','agua|250')+' '+bt('−250 ml','agua|-250','leve')+ul(L('agua').sort((x,y)=>y.id.localeCompare(x.id)).slice(0,7).map(x=>li(br(x.id),x.ml+' ml'))))+[['sono','Sono',x=>[x.horas+' h',x.qualidade]],['humor','Humor',x=>[x.humor,x.nota]],['exercicios','Exercícios',x=>[x.atividade,x.minutos+' min']]].map(([c,t,f])=>card(t,ul(ordem(L(c)).reverse().map(x=>li(br(x.data),f(x).filter(Boolean).join(', '),ed(c,x.id)))),'novo|'+c)).join('')+card('Ciclo menstrual',`<p class="nota">Acompanhe datas, sintomas e histórico.</p><a href="#vida-ciclo-menstrual">Abrir acompanhamento menstrual</a>`)+card('Consultas',ul(ordem(L('compromissos').filter(x=>x.tipo==='Consulta')).map(x=>li(x.titulo,br(x.data),ed('compromissos',x.id)))),'novo|compromissos|tipo|Consulta')},
  'vida-diario':()=>card('Diário e anotações',ul(ordem(L('diario')).reverse().map(x=>li(x.titulo||x.tipo,`${br(x.data)}, ${x.tipo}\n${x.texto}`,ed('diario',x.id)))),'novo|diario'),
  'dinheiro-receitas':()=>lancs('Receita'),'dinheiro-despesas':()=>lancs('Despesa'),
  'dinheiro-cartoes':()=>card('Cartões',ul(L('cartoes').map(k=>{const u=usado(k),lm=cent(k.limite);return li(k.nome,`Limite ${R$(lm)}, disponível ${R$(lm-u)}\nFecha dia ${k.fechamento}, vence dia ${k.vencimento}`,ed('cartoes',k.id))+barra(u,lm)})),'novo|cartoes'),
@@ -554,6 +582,7 @@ function dashVida(){
  ${mc('vida-metas','alvo','Metas',metas.length?`${media}% em média`:'Nenhuma meta ainda',barra(media,100))}
  ${mc('vida-rotina','ciclo','Hábitos',`${hb[0]} de ${hb[1]} hoje`,barra(hb[0],hb[1]))}
  ${mc('vida-saude','gota','Saúde',sono?`Último sono: ${sono.horas} h`:`${agua} ml de água`)}
+ ${mc('vida-ciclo-menstrual','ciclo','Ciclo menstrual',L('ciclos').length?`${L('ciclos').length} registros`:'Acompanhe seu ciclo')}
  ${mc('vida-autocuidado','coracao','Autocuidado',`${ac[0]} de ${ac[1]} hoje`,barra(ac[0],ac[1]))}
  ${mc('vida-diario','pena','Diário',dia?'Último registro: '+br(dia.data):'Escreva a primeira página')}
  ${mc('vida-lembretes','sino','Lembretes',qtd(lembretes().length,'aviso','avisos'))}
@@ -654,6 +683,7 @@ function formulario(c,id,pre={}){
   if(c==='cartoes'&&![o.fechamento,o.vencimento].every(d=>d>=1&&d<=31))return erro('Os dias devem ser de 1 a 31.');
   if(rep(o)&&!o.data)return erro('Para repetir, informe a data.');
   if(c==='metas'&&o.progresso>100)return erro('O progresso vai até 100.');
+  if(c==='ciclos'&&o.fim&&o.fim<o.inicio)return erro('O último dia não pode ser anterior ao início.');
   if(o.parcelas>120)return erro('No máximo 120 parcelas.');
   if(o.natureza==='Receita'){o.cartao='';o.parcelas=''}
   let nid=id||novoId;
@@ -725,5 +755,16 @@ setTimeout(()=>{if(Store.modo==='carregando')aviso('Seus dados estão demorando 
 })();
 
 </script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.warn("Não foi possível registrar o modo offline:", error);
+    });
+  });
+}
+</script>
+
 </body>
 </html>

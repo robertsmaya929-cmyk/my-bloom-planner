@@ -103,7 +103,40 @@ img{max-width:100%}.tile img,.sem,.ano img,.capa img{display:block;width:100%;as
 
 .ciclo-legenda{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--suave);margin:10px 0}.ciclo-legenda span{display:inline-flex;align-items:center;gap:5px}.ciclo-ponto{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rosa-antigo)}.ciclo-ponto.prev{background:transparent;border:2px dashed var(--rosa)}.ciclo-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.ciclo-cal small{padding:4px 0}.ciclo-dia{padding:8px 0;border-radius:12px;background:var(--creme);font-size:.88rem}.ciclo-dia.fluxo{background:var(--blush);color:var(--rosa);font-weight:800}.ciclo-dia.previsto{outline:1px dashed var(--rosa);outline-offset:-2px}.ciclo-nota{background:var(--blush);padding:12px;border-radius:12px;color:var(--cacau);font-size:.88rem}
 
-</style>
+
+/* ===== BLOOM UPDATE: interface e navegação ===== */
+:root{--sombra:0 8px 24px #68433b0d}
+body{background:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--blush) 34%,transparent),transparent 34%),var(--creme)}
+#app{padding-bottom:112px}
+header{padding:24px 20px 22px}
+header h1{letter-spacing:-.025em}
+.pad{gap:16px;padding-top:26px}
+.cartao,.mc{box-shadow:var(--sombra);transition:transform .18s ease,box-shadow .18s ease}
+.cartao{outline:none}
+.porta{border-radius:18px}
+button{transition:transform .15s ease,filter .15s ease}
+button:active,.porta:active,.mc:active{transform:scale(.985)}
+nav{z-index:50;backdrop-filter:blur(16px);background:color-mix(in srgb,var(--papel) 91%,transparent);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px #68433b0b}
+nav a{max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.68rem;letter-spacing:.01em;padding:7px 3px;border-radius:14px}
+nav a[aria-current]{background:var(--blush);color:var(--rosa)}
+nav svg{width:21px;height:21px;margin:0}
+input,textarea,select{min-height:44px}
+.study-hero{background:linear-gradient(135deg,var(--blush),var(--papel));border:1px solid var(--linha);border-radius:22px;padding:20px;box-shadow:var(--sombra)}
+.study-hero .eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--rosa);font-weight:800}
+.study-hero h2{font-size:1.8rem;margin:6px 0}
+.study-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.study-actions button{flex:1 1 140px}
+.study-progress{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:10px 0 6px}
+.study-muted{font-size:.86rem;color:var(--suave)}
+.study-row{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}
+.study-row>div{flex:1;min-width:0}
+.study-row strong,.study-row small{display:block}
+.study-row small{color:var(--suave)}
+.study-pill{display:inline-block;background:var(--blush);color:var(--rosa);border-radius:99px;padding:5px 10px;font-size:.76rem;font-weight:800}
+@media(min-width:760px){#app{max-width:1080px}.pad{gap:20px}.cartao{padding:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+.language-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.language-box{background:var(--creme);border:1px solid var(--linha);border-radius:14px;padding:12px;min-width:0}.language-box h3{margin:0 0 6px}.language-box p{font-size:.88rem;color:var(--suave);margin:4px 0}.language-box button{margin-top:8px;width:100%;padding:9px 8px;font-size:.82rem}@media(max-width:360px){.language-grid{grid-template-columns:1fr}}</style>
 
 <meta name="theme-color" content="#f3dfe2">
 <meta name="description" content="My Bloom Planner — um cantinho só seu para organizar a vida, as finanças e seu pequeno mundo.">
@@ -130,7 +163,7 @@ img{max-width:100%}.tile img,.sem,.ano img,.capa img{display:block;width:100%;as
 <script>
 /* ===== 3. CONFIGURAÇÃO: áreas e módulos ===== */
 const AREAS={
- vida:{nome:'My Life',desc:'Rotina, estudos, saúde e planos',modulos:['Plano do dia','Plano da semana','Plano do mês','Plano do ano','Tarefas','Lembretes','Rotina','Estudos','Trabalho','Metas','Saúde','Ciclo menstrual','Autocuidado','Diário']},
+ vida:{nome:'My Life',desc:'Rotina, estudos, saúde e planos',modulos:['Plano do dia','Plano da semana','Plano do mês','Plano do ano','Tarefas','Lembretes','Rotina','Estudos','Estudo pessoal','Trabalho','Metas','Saúde','Ciclo menstrual','Autocuidado','Diário']},
  dinheiro:{nome:'My Money',desc:'Receitas, despesas, cartões e metas',modulos:['Receitas','Despesas','Cartões','Faturas','Parcelamentos','Contas','Metas financeiras','Orçamento','Categorias']},
  mundo:{nome:'My Little World',desc:'Hobbies, histórias, músicas e memórias',modulos:['My Music Diary','Hobbies','Vision board','Livros','Mangás','K-pop','Músicas favoritas','Doramas','Filmes','Séries','Animes','Wishlist','Coleções','Memórias']}
 };
@@ -138,7 +171,7 @@ const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 
 /* ===== 4. DADOS: único lugar que lê e grava ===== */
 const Store=(()=>{
- const COLS=['tarefas','intencoes','perfil','compromissos','materias','aulas','entregas','projetos','metas','habitos','marcas','agua','sono','humor','exercicios','ciclos','sintomas','diario','lancamentos','categorias','cartoes','faturas','contas','economias','orcamentos','hobbies','visao','leituras','assistir','artistas','photocards','musica','cancoes','desejos','colecoes','itens','memorias'],dados={},fila={},ouvintes=[];
+ const COLS=['tarefas','intencoes','perfil','compromissos','materias','aulas','entregas','projetos','metas','habitos','marcas','agua','sono','humor','exercicios','ciclos','sintomas','diario','lancamentos','categorias','cartoes','faturas','contas','economias','orcamentos','hobbies','visao','leituras','assistir','artistas','photocards','musica','cancoes','desejos','colecoes','itens','memorias','textoDiario','planoBiblia','pesquisas','idiomas'],dados={},fila={},ouvintes=[];
  COLS.forEach(c=>dados[c]={});
  let modo='carregando',db,base;
  const avisar=()=>ouvintes.forEach(f=>f());
@@ -291,6 +324,8 @@ const VIEWS={inicio:telaInicio};
 /* ===== MY LIFE e MY MONEY ===== */
 const R='repetir|Repetir|sel|Não,Diária,Semanal,Mensal,Anual',LB='lembrar|Lembrar quantos dias antes|number',DT='data!|Data|date',PZ='data|Prazo|date',CAT='categoria|Categoria|sel|@categorias',SEM=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const T={
+ pesquisas:['pesquisa','titulo!|Título','tema|Tema','fonte|Fonte ou referência','status|Situação|sel|Quero pesquisar,Em andamento,Concluída','nota|Anotações|area'],
+ idiomas:['registro de idioma','idioma!|Idioma|sel|Inglês,Coreano','assunto!|Assunto','tipo|Tipo de estudo|sel|Vocabulário,Gramática,Leitura,Escuta,Escrita,Fala,Revisão','status|Situação|sel|Quero estudar,Em andamento,Concluído','minutos|Tempo estudado (minutos)|number',DT,'nota|Anotações|area'],
  compromissos:['compromisso','titulo!|Título',DT,'hora|Hora|time','tipo|Tipo|sel|Compromisso,Consulta,Evento',R,LB,'nota|Observações|area'],
  tarefas:['tarefa','texto!|Tarefa',PZ,'prioridade|Prioridade|sel|Média,Alta,Baixa','categoria|Categoria|sel|Pessoal,Estudos,Trabalho,Casa,Saúde','projeto|Projeto|sel|@projetos',R,LB],
  materias:['matéria','nome!|Nome','professor|Professor'],
@@ -523,7 +558,7 @@ function resumoMundo(){
  const m=HJ().slice(0,7),c=Store.ler('cancoes')[m],and=[...L('leituras'),...L('assistir')].filter(x=>x.status==='Em andamento').map(x=>x.titulo);
  return card('Seu little world',`<p>${c?`♪ Música do mês: ${esc(c.titulo)}, de ${esc(c.artista)}`:'Você ainda não escolheu a música deste mês.'}</p><p>${and.length?'Em andamento: '+esc(and.slice(0,4).join(', ')):'Nenhuma leitura ou série em andamento.'}</p><p>Desejos na lista: ${L('desejos').filter(x=>x.situacao!=='Adquirido').length}<br>Memórias guardadas: ${L('memorias').length}</p><a href="#mundo">Abrir My Little World</a>`);
 }
-const atalhos=()=>card('Atalhos',`<div class="atalhos">${[['Tarefa','novo|tarefas'],['Compromisso','novo|compromissos'],['Despesa','novo|lancamentos|natureza|Despesa'],['Memória','novo|memorias'],['Desejo','novo|desejos'],['Música do mês','novo|cancoes|mes|'+HJ().slice(0,7)]].map(([t,a])=>bt('+ '+t,a,'leve')).join('')}</div><a href="#mundo-my-music-diary">My Music Diary</a> <a href="#ajustes">Personalizar</a>`);
+const atalhos=()=>card('Atalhos',`<div class="atalhos">${[['Tarefa','novo|tarefas'],['Compromisso','novo|compromissos'],['Despesa','novo|lancamentos|natureza|Despesa'],['Memória','novo|memorias'],['Desejo','novo|desejos'],['Música do mês','novo|cancoes|mes|'+HJ().slice(0,7)],['Estudo pessoal','ir|vida-estudo-pessoal']].map(([t,a])=>bt('+ '+t,a,'leve')).join('')}</div><a href="#mundo-my-music-diary">My Music Diary</a> <a href="#ajustes">Personalizar</a>`);
 /* --- imagens --- */
 async function enviarImagem(file){
  const b=await createImageBitmap(file),k=Math.min(1,900/Math.max(b.width,b.height)),cv=document.createElement('canvas');
@@ -555,7 +590,7 @@ function aplicarTema(){
 }
 Store.assinar(aplicarTema);
 const escolha=(k,t,ops)=>`<label><b>${t}</b><select data-s="p:${k}">${ops.map(o=>`<option${o===PREF()[k]?' selected':''}>${o}</option>`).join('')}</select></label>`;
-VIEWS.ajustes=el=>()=>{el.innerHTML=topo('Ajustes','Deixe o planner com a sua cara','inicio')+`<div class="pad">${Store.pronto?card('Aparência',escolha('cor','Tema de cor',Object.keys(CORES))+escolha('modo','Modo',['Automático','Claro','Escuro']))+card('Organização',escolha('ordem','Ordem das galerias',['Mais recentes','A a Z']))+card('Categorias','<a href="#dinheiro-categorias">Personalizar categorias</a>'):'<p>Carregando…</p>'}</div>`};
+VIEWS.ajustes=el=>()=>{el.innerHTML=topo('Ajustes','Deixe o planner com a sua cara','inicio')+`<div class="pad">${Store.pronto?card('Aparência',escolha('cor','Tema de cor',Object.keys(CORES))+escolha('modo','Modo',['Automático','Claro','Escuro']))+card('Organização',escolha('ordem','Ordem das galerias',['Mais recentes','A a Z']))+card('Lembrete diário',`<p class="nota">Escolha um horário para lembrar do seu momento de estudo. O aviso funciona enquanto o app estiver aberto; notificações com o app totalmente fechado dependem de suporte a notificações push.</p><label><b>Horário do lembrete</b><input type="time" data-s="p:horaEstudo" value="${PREF().horaEstudo||'07:00'}"></label><p class="nota">Permissão: ${PREF().notificacoes==='Sim'?'Ativada':'Ainda não ativada'}</p>${bt('Ativar notificações','ativarNotificacoes')}`)+card('Categorias','<a href="#dinheiro-categorias">Personalizar categorias</a>'):'<p>Carregando…</p>'}</div>`};
 
 /* ===== PAINÉIS DAS ÁREAS (somente apresentação) ===== */
 const IC={cal:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',check:'M4 4h16v16H4zM8 12l3 3 5-6',book:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14',bag:'M4 8h16v11H4zM9 8V5h6v3',alvo:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 5a4 4 0 100 8 4 4 0 000-8z',ciclo:'M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4',coracao:'M12 20s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z',gota:'M12 3s7 7 7 12a7 7 0 01-14 0c0-5 7-12 7-12z',pena:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',sino:'M6 17v-6a6 6 0 0112 0v6l2 1H4zM10 21h4',sobe:'M12 19V5M6 11l6-6 6 6',desce:'M12 5v14M6 13l6 6 6-6',cartao:'M3 6h18v12H3zM3 10h18',nota:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',camadas:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',pizza:'M12 3a9 9 0 109 9h-9zM16 3v5h5',tag:'M3 12V4h8l10 10-7 7zM7 8h1',musica:'M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm11-2a3 3 0 11-6 0 3 3 0 016 0',filme:'M3 5h18v14H3zM7 5v14M17 5v14',presente:'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C9 2 5 5 8 7m4 0c3-5 7-2 4 0',caixa:'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9',foto:'M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5',estrela:'M12 3l3 6 6 1-4 4 1 7-6-3-6 3 1-7-4-4 6-1z'};
@@ -578,6 +613,7 @@ function dashVida(){
  ${mc('vida-tarefas','check','Tarefas',atr?qtd(atr,'atrasada','atrasadas'):qtd(pen.length,'pendente','pendentes'),barra(tar.length-pen.length,tar.length))}
  ${mc('vida-plano-do-mes','cal','Compromissos',comp)}
  ${mc('vida-estudos','book','Estudos',ent?`${ent.titulo}, ${br(ent.data).slice(0,5)}`:qtd(L('materias').length,'matéria','matérias'))}
+ ${mc('vida-estudo-pessoal','nota','Estudo pessoal',`${Object.keys(Store.ler('textoDiario')).length} textos diários · ${progressoBiblia().p.lidos} capítulos lidos`)}
  ${mc('vida-trabalho','bag','Trabalho',qtd(L('projetos').filter(x=>x.situacao==='Em andamento').length,'projeto ativo','projetos ativos'))}
  ${mc('vida-metas','alvo','Metas',metas.length?`${media}% em média`:'Nenhuma meta ainda',barra(media,100))}
  ${mc('vida-rotina','ciclo','Hábitos',`${hb[0]} de ${hb[1]} hoje`,barra(hb[0],hb[1]))}
@@ -636,6 +672,30 @@ function dashMundo(){
  </div></div>`;
 }
 Object.assign(P,{vida:dashVida,dinheiro:dashDinheiro,mundo:dashMundo});
+
+/* ===== ESTUDO PESSOAL: texto diário, leitura bíblica e pesquisas ===== */
+const BIBLIA=[
+['Gênesis',50],['Êxodo',40],['Levítico',27],['Números',36],['Deuteronômio',34],['Josué',24],['Juízes',21],['Rute',4],['1 Samuel',31],['2 Samuel',24],['1 Reis',22],['2 Reis',25],['1 Crônicas',29],['2 Crônicas',36],['Esdras',10],['Neemias',13],['Ester',10],['Jó',42],['Salmos',150],['Provérbios',31],['Eclesiastes',12],['Cântico de Salomão',8],['Isaías',66],['Jeremias',52],['Lamentações',5],['Ezequiel',48],['Daniel',12],['Oseias',14],['Joel',3],['Amós',9],['Obadias',1],['Jonas',4],['Miqueias',7],['Naum',3],['Habacuque',3],['Sofonias',3],['Ageu',2],['Zacarias',14],['Malaquias',4],['Mateus',28],['Marcos',16],['Lucas',24],['João',21],['Atos',28],['Romanos',16],['1 Coríntios',16],['2 Coríntios',13],['Gálatas',6],['Efésios',6],['Filipenses',4],['Colossenses',4],['1 Tessalonicenses',5],['2 Tessalonicenses',3],['1 Timóteo',6],['2 Timóteo',4],['Tito',3],['Filemom',1],['Hebreus',13],['Tiago',5],['1 Pedro',5],['2 Pedro',3],['1 João',5],['2 João',1],['3 João',1],['Judas',1],['Apocalipse',22]
+];
+function progressoBiblia(){
+ const p=Store.ler('planoBiblia').principal||{livro:0,capitulo:1,lidos:0};
+ const livro=BIBLIA[p.livro]||BIBLIA[0];
+ return {p,livro,percent:Math.round((p.lidos/1189)*100)};
+}
+function telaEstudoPessoal(){
+ const hoje=HJ(),txt=Store.ler('textoDiario')[hoje],{p,livro,percent}=progressoBiblia();
+ const pesquisas=ordem(L('pesquisas')).slice(0,4);
+ return `<section class="study-hero"><div class="eyebrow">Seu momento de aprendizado</div><h2>Um pouquinho por dia ♡</h2><p class="study-muted">Constância vale mais do que pressa. Seu espaço para aprender, refletir e pesquisar.</p>
+ <div class="study-actions"><button type="button" onclick="window.open('https://www.jw.org/pt/biblioteca/jw-texto-diario/','_blank','noopener')">Abrir texto diário ↗</button>${bt(txt?'Texto de hoje concluído ✓':'Marcar texto diário como lido', 'textoHoje','leve')}</div>
+ <p class="study-muted" style="margin-top:10px">${txt?'Você registrou sua leitura de hoje.':'Reserve alguns minutinhos para sua leitura da manhã.'}</p></section>
+ ${card('Plano de leitura da Bíblia',`<div class="study-progress"><b>${esc(livro[0])} ${p.capitulo}</b><span class="study-pill">${percent}% concluído</span></div>${barra(p.lidos,1189)}<p class="study-muted">${p.lidos} de 1.189 capítulos registrados. Próximo passo: ler ${esc(livro[0])} capítulo ${p.capitulo}.</p><div class="study-actions">${bt('Marcar capítulo como lido ✓','bibliaAvancar')}${bt('Voltar um capítulo','bibliaVoltar','leve')}</div><p class="study-muted">O plano começa em Gênesis 1 e avança capítulo por capítulo. Você pode fazer no seu ritmo.</p>`)}
+ ${card('Idiomas ♡',`<p class="study-muted">Um espaço para acompanhar seu inglês e aprender coreano por hobby, sem transformar isso em cobrança.</p><div class="language-grid"><div class="language-box"><h3>🇬🇧 Inglês</h3><p>${L('idiomas').filter(x=>x.idioma==='Inglês'&&x.status==='Concluído').length} assuntos concluídos</p><p>${L('idiomas').filter(x=>x.idioma==='Inglês').reduce((n,x)=>n+(+x.minutos||0),0)} min estudados</p>${bt('+ Registrar inglês','novo|idiomas|idioma|Inglês','leve')}</div><div class="language-box"><h3>🇰🇷 Coreano</h3><p>${L('idiomas').filter(x=>x.idioma==='Coreano'&&x.status==='Concluído').length} assuntos concluídos</p><p>${L('idiomas').filter(x=>x.idioma==='Coreano').reduce((n,x)=>n+(+x.minutos||0),0)} min estudados</p>${bt('+ Registrar coreano','novo|idiomas|idioma|Coreano','leve')}</div></div>${L('idiomas').length?`<h3>Meu histórico de idiomas</h3><ul>${ordem(L('idiomas')).map(x=>li(`${x.idioma==='Inglês'?'🇬🇧':'🇰🇷'} ${x.assunto}`,`${x.tipo||'Estudo'} · ${x.status||'Quero estudar'} · ${x.data?br(x.data):'Sem data'}${x.minutos?' · '+x.minutos+' min':''}`,ed('idiomas',x.id))).join('')}</ul>`:'<p class="vazio">Seus assuntos, vocabulário e sessões de estudo vão aparecer aqui.</p>'}`)}
+ ${card('Minhas pesquisas',pesquisas.length?`<ul>${pesquisas.map(x=>li(x.titulo,[x.tema,x.status].filter(Boolean).join(' · '),ed('pesquisas',x.id))).join('')}</ul>`:'<p class="vazio">Guarde aqui assuntos, perguntas, fontes e descobertas que queira estudar depois.</p>','novo|pesquisas')}
+ ${card('Meu histórico de estudo',`<p>Textos diários registrados: <b>${Object.keys(Store.ler('textoDiario')).length}</b></p><p>Capítulos da Bíblia lidos: <b>${p.lidos}</b></p><p>Pesquisas salvas: <b>${L('pesquisas').length}</b></p><p>Registros de idiomas: <b>${L('idiomas').length}</b></p>`)}
+ <div class="chips"><a href="#vida-estudos">Estudos escolares</a><a href="#vida-lembretes">Lembretes</a><a href="#ajustes">Notificações</a></div>`;
+}
+P['vida-estudo-pessoal']=telaEstudoPessoal;
+
 
 const MODOS={'vida-plano-do-dia':'dia','vida-plano-da-semana':'semana','vida-plano-do-mes':'mes','vida-plano-do-ano':'ano'};
 Object.entries(P).forEach(([k,f])=>VIEWS[k]=el=>{
@@ -699,6 +759,10 @@ function formulario(c,id,pre={}){
  dlg.showModal();
 }
 const A={
+ textoHoje:()=>{Store.gravar('textoDiario',HJ(),{data:HJ(),lido:true});aviso('Leitura de hoje registrada. Muito bem! ♡')},
+ bibliaAvancar:()=>{const {p,livro}=progressoBiblia();let i=p.livro,c=p.capitulo+1,lidos=p.lidos+1;if(c>livro[1]){i=Math.min(i+1,BIBLIA.length-1);c=1}Store.gravar('planoBiblia','principal',{livro:i,capitulo:c,lidos});aviso('Capítulo registrado! Um passo de cada vez. ♡')},
+ bibliaVoltar:()=>{const {p}=progressoBiblia();if(p.lidos<=0)return;let i=p.livro,c=p.capitulo-1;if(c<1&&i>0){i--;c=BIBLIA[i][1]}else if(c<1)c=1;Store.gravar('planoBiblia','principal',{livro:i,capitulo:c,lidos:Math.max(0,p.lidos-1)})},
+ ativarNotificacoes:async()=>{if(!('Notification'in window))return aviso('Este navegador não oferece notificações.');const perm=await Notification.requestPermission();if(perm==='granted'){Store.gravar('perfil','pref',{...PREF(),notificacoes:'Sim'});aviso('Notificações permitidas! Configure o horário abaixo.')}else aviso('Permissão não concedida. Você pode ativar nas configurações do navegador.')},
  novo:(c,k,v)=>formulario(c,null,k?{[k]:v}:{}),
  adq:id=>{const x=Store.ler('desejos')[id];Store.gravar('desejos',id,{...x,situacao:x.situacao==='Adquirido'?'Desejado':'Adquirido'})},
  editar:(c,id)=>formulario(c,id),
@@ -713,7 +777,7 @@ const A={
  passo:n=>{n=+n;const m=U.dia.slice(0,7);U.dia=U.modo==='dia'?mais(U.dia,n):U.modo==='semana'?mais(U.dia,7*n):noMes(mm(m,U.modo==='mes'?n:12*n),1);atualizar()},
  abrirMes:m=>{U.dia=m+'-01';U.modo='mes';atualizar()},
  irDia:d=>{U.dia=d;location.hash='vida-plano-do-dia'},
- ir:(p,m)=>{U.mes=m;location.hash=p},
+ ir:(p,m)=>{if(p==='vida-estudo-pessoal'){location.hash=p;return}U.mes=m;location.hash=p},
  agua:n=>Store.gravar('agua',HJ(),{ml:Math.max(0,(Store.ler('agua')[HJ()]?.ml||0)+ +n)}),
  marca:(h,d)=>{const id=h+'_'+U.mes,dias={...Store.ler('marcas')[id]?.dias};if(noMes(U.mes,+d)>HJ())return aviso('Esse dia ainda não chegou.');if(dias[d])delete dias[d];else dias[d]=1;Store.gravar('marcas',id,{dias})},
  pagarC:(id,m)=>{const x=contasDe(m).find(y=>y.id===id);confirmar(x.paga?'Desfazer o pagamento?':`Marcar ${x.descricao} como paga hoje?`,()=>Store.gravar('lancamentos',x.pid,x.paga?null:{natureza:'Despesa',descricao:x.descricao,valor:x.valor,categoria:x.categoria,classe:x.repetir==='Mensal'?'Fixa':'Variável',data:HJ()}))},
@@ -745,6 +809,18 @@ addEventListener('hashchange',rotear);
 Store.assinar(()=>atualizar?.());
 rotear();
 Store.iniciar();
+
+/* Lembrete local: dispara com o app aberto; não promete alarmes offline. */
+let ultimoLembrete='';
+function verificarLembrete(){
+ const p=PREF(),hora=p.horaEstudo||'07:00',agora=new Date(),chave=HJ()+' '+hora;
+ if(p.notificacoes!=='Sim'||Notification.permission!=='granted'||ultimoLembrete===chave)return;
+ if(agora.getHours()===+hora.slice(0,2)&&agora.getMinutes()===+hora.slice(3,5)){
+  ultimoLembrete=chave;new Notification('My Bloom Planner 🌷',{body:'Seu momento de estudo pessoal está te esperando.',icon:'./icon-192.png',tag:'bloom-estudo-'+HJ()});
+ }
+}
+setInterval(verificarLembrete,30000);
+
 setTimeout(()=>{if(Store.modo==='carregando')aviso('Seus dados estão demorando a carregar. Aguarde um pouco ou reabra o app.')},10000);
 // Tela de boas-vindas: pode entrar imediatamente ou aguardar a abertura automática.
 (()=>{

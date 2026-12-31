@@ -136,7 +136,46 @@ input,textarea,select{min-height:44px}
 @media(min-width:760px){#app{max-width:1080px}.pad{gap:20px}.cartao{padding:22px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 
-.language-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.language-box{background:var(--creme);border:1px solid var(--linha);border-radius:14px;padding:12px;min-width:0}.language-box h3{margin:0 0 6px}.language-box p{font-size:.88rem;color:var(--suave);margin:4px 0}.language-box button{margin-top:8px;width:100%;padding:9px 8px;font-size:.82rem}@media(max-width:360px){.language-grid{grid-template-columns:1fr}}</style>
+.language-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.language-box{background:var(--creme);border:1px solid var(--linha);border-radius:14px;padding:12px;min-width:0}.language-box h3{margin:0 0 6px}.language-box p{font-size:.88rem;color:var(--suave);margin:4px 0}.language-box button{margin-top:8px;width:100%;padding:9px 8px;font-size:.82rem}@media(max-width:360px){.language-grid{grid-template-columns:1fr}}
+/* ===== MY BLOOM: layout inspirado no planner de referência ===== */
+:root{--sidebar:260px;--sombra:0 8px 28px rgba(79,53,47,.055)}
+body{min-height:100vh;background:var(--creme)}
+#app{max-width:none;width:min(100% - 34px,1480px);margin:0 auto;padding:0 0 34px}
+#tela>header{background:transparent;text-align:left;padding:34px 8px 20px;position:relative}
+#tela>header:after{display:none}
+#tela>header .laco{width:42px;height:28px}
+#tela>header h1{font-size:clamp(2.2rem,4vw,3.5rem);margin:5px 0}
+#tela>header p{font-size:.95rem}
+.pad{padding:8px 8px 34px;gap:18px}
+.cartao,.mc{box-shadow:var(--sombra);outline:none}
+.cartao{border-radius:20px;padding:22px}
+.mc{border-radius:18px;padding:18px}
+#bloom-sidebar{display:none}
+#bloom-sidebar .marca{font:700 1.75rem/1 var(--titulo);color:var(--cacau);padding:4px 12px 22px}
+#bloom-sidebar .marca small{display:block;font:600 .68rem var(--texto);letter-spacing:.18em;text-transform:uppercase;color:var(--suave);margin-top:7px}
+#bloom-sidebar .side-link{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;text-decoration:none;color:var(--suave);font-weight:700;font-size:.92rem;margin:3px 0}
+#bloom-sidebar .side-link[aria-current]{background:var(--blush);color:var(--rosa)}
+#bloom-sidebar .side-link svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#bloom-sidebar .side-label{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);padding:20px 13px 7px}
+#bloom-sidebar .side-note{margin:22px 8px 0;padding:14px;border:1px solid var(--linha);border-radius:14px;background:var(--papel);font-size:.78rem;color:var(--suave)}
+nav{z-index:20}
+@media(min-width:760px){
+ #bloom-sidebar{display:block;position:fixed;z-index:15;left:0;top:0;bottom:0;width:var(--sidebar);overflow:auto;padding:30px 18px;background:var(--papel);border-right:1px solid var(--linha)}
+ #app{width:min(calc(100% - var(--sidebar) - 64px),1320px);margin-left:calc(var(--sidebar) + max(32px,(100% - var(--sidebar) - 1320px)/2));margin-right:32px;padding-bottom:30px}
+ nav{display:none}
+ .pad{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ .pad>.seg,.pad>select,.pad>.cal,.pad>p,.pad>a,.pad>#painel,.pad>h2{grid-column:1/-1}
+ .pad>#painel{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .pad>.lista:has(>.porta){grid-column:1/-1}
+ .pad>.cartao:has(#backup){grid-column:1/-1}
+ .grade{gap:14px}.grade>*{flex:1 1 calc(25% - 14px)}
+ .dash{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ .dash>.cartao:first-child,.dash>.destaque{grid-column:1/-1}
+}
+@media(min-width:1100px){:root{--sidebar:280px}.pad{grid-template-columns:repeat(3,minmax(0,1fr))}.pad>#painel{grid-template-columns:repeat(3,minmax(0,1fr))}.dash{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:759px){#app{width:100%;padding-bottom:94px}.pad{padding:14px 16px 26px;gap:14px}#tela>header{padding:25px 18px 16px}.cartao{padding:17px}.mc{padding:14px}.grade>*{flex:1 1 calc(50% - 8px)}}
+
+</style>
 
 <meta name="theme-color" content="#f3dfe2">
 <meta name="description" content="My Bloom Planner — um cantinho só seu para organizar a vida, as finanças e seu pequeno mundo.">
@@ -805,6 +844,18 @@ function rotear(){
  atualizar=tela($('#tela'));atualizar?.();
  scrollTo(0,0);
 }
+
+// Navegação lateral no tablet/desktop; a navegação inferior original permanece no celular.
+(()=>{
+ const side=document.createElement('aside');side.id='bloom-sidebar';side.setAttribute('aria-label','Menu principal');
+ const icons={inicio:'M3 11l9-8 9 8M5 10v10h14V10',vida:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',dinheiro:'M3 7h18v12H3zM3 7l13-3v3M16 13h2',mundo:'M12 20s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11'};
+ const link=(key,label)=>`<a class="side-link" href="#${key}" data-side="${key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[key]||'M4 5h16v14H4z' }"/></svg>${label}</a>`;
+ side.innerHTML=`<div class="marca">My Bloom<small>Planner · seu cantinho</small></div>${link('inicio','Início')}<div class="side-label">Meu planejamento</div>${link('vida','My Life')}${link('dinheiro','My Money')}${link('mundo','My Little World')}<div class="side-label">Organização</div><a class="side-link" href="#vida-plano-do-dia">Plano do dia</a><a class="side-link" href="#vida-tarefas">Tarefas</a><a class="side-link" href="#vida-estudo-pessoal">Estudo pessoal</a><a class="side-link" href="#vida-estudos">Estudos e idiomas</a><div class="side-note">♡ Floresça no seu próprio tempo.</div>`;
+ document.body.insertBefore(side,document.body.firstChild);
+ const sync=()=>{const h=location.hash.slice(1),key=h.split('-')[0];side.querySelectorAll('[data-side]').forEach(a=>{if(a.dataset.side===(['vida','dinheiro','mundo'].includes(key)?key:'inicio'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})};
+ addEventListener('hashchange',sync);sync();
+})();
+
 addEventListener('hashchange',rotear);
 Store.assinar(()=>atualizar?.());
 rotear();

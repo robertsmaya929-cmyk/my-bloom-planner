@@ -175,6 +175,44 @@ nav{z-index:20}
 @media(min-width:1100px){:root{--sidebar:280px}.pad{grid-template-columns:repeat(3,minmax(0,1fr))}.pad>#painel{grid-template-columns:repeat(3,minmax(0,1fr))}.dash{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:759px){#app{width:100%;padding-bottom:94px}.pad{padding:14px 16px 26px;gap:14px}#tela>header{padding:25px 18px 16px}.cartao{padding:17px}.mc{padding:14px}.grade>*{flex:1 1 calc(50% - 8px)}}
 
+
+/* v6: visual editorial */
+#tela>header{background:var(--blush);border-radius:22px;margin:14px 8px 12px;padding:24px 22px}
+#tela>header h1{font-weight:500}#tela>header p{font-style:italic}
+.seg button{border-radius:99px}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.num a,.num span{background:var(--creme);border:1px solid var(--linha);border-radius:14px;padding:12px;text-decoration:none;color:var(--suave);font-size:.75rem}
+.num b{display:block;font:500 1.7rem var(--titulo);color:var(--cacau)}
+.larga{grid-column:1/-1}
+.fchips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.fchips button{width:auto;border-radius:99px;padding:6px 12px;font-size:.78rem}
+.cal.mes{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal.mes button{min-height:62px;padding:6px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cal.mes .hoje{border:2px solid var(--cacau)}
+.cal.mes em{font-style:normal;font-size:.7rem;letter-spacing:1px}
+#busca{width:min(92vw,440px)}#busca a{display:block;padding:9px 0;color:var(--cacau)}
+.buscar{width:100%;margin-bottom:10px}
+
+/* v7: menu lateral */
+nav[aria-label=Principal]{display:none!important}
+#bloom-sidebar{display:block;position:fixed;z-index:60;left:0;top:0;bottom:0;width:260px;overflow:auto;padding:24px 14px;background:var(--papel);border-right:1px solid var(--linha);transform:translateX(-105%);visibility:hidden;transition:transform .2s,visibility .2s}
+body.menu #bloom-sidebar{transform:none;visibility:visible}
+#bloom-sidebar summary{cursor:pointer;padding:12px 13px;font:600 1.05rem var(--titulo);color:var(--cacau)}
+#bloom-sidebar details .side-link{padding:8px 13px 8px 24px;font-weight:600}
+#menu-b{position:fixed;z-index:55;top:calc(10px + env(safe-area-inset-top,0px));left:12px;width:44px;height:44px;padding:0}
+#veu{position:fixed;inset:0;z-index:58;background:#0006;display:none}
+body.menu #veu{display:block}
+#app{padding-top:calc(56px + env(safe-area-inset-top,0px));padding-bottom:30px}
+@media(min-width:600px){
+#bloom-sidebar{transform:none;visibility:visible;width:220px}
+#menu-b,body.menu #veu{display:none}
+#app{width:auto;max-width:1320px;margin:0 12px 0 232px;padding-top:0}
+.pad,.dash{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:16px;align-items:start}
+.pad>.seg,.pad>select,.pad>.cal,.pad>.fchips,.pad>p,.pad>a,.pad>button,.pad>h2,.pad>#painel,.pad>.dash,.pad>.larga,.pad>.cartao:has(#backup),.pad>.lista:has(>.porta),.dash>.cartao:first-child,.dash>.destaque{grid-column:1/-1}
+}
+@media(min-width:900px){#bloom-sidebar{width:260px}#app{margin:0 24px 0 284px}}
+@media(min-width:600px){#geral>button{display:none}}
+@media(min-width:1100px){.pad>#geral{grid-column:span 2}}
 </style>
 
 <meta name="theme-color" content="#f3dfe2">
@@ -856,6 +894,43 @@ function rotear(){
  addEventListener('hashchange',sync);sync();
 })();
 
+
+/* v6: início, calendário, leitura e busca */
+const inicio0=VIEWS.inicio;
+VIEWS.inicio=el=>{const f=inicio0(el);el.querySelector('.pad').insertAdjacentHTML('afterbegin','<section class="cartao larga" id="geral"></section>');
+return()=>{f?.();const n=Store.ler('perfil').eu?.nome,a=new Date(),h=a.getHours(),falta=Math.round((new Date(a.getFullYear()+1,0,1)-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+el.querySelector('header h1').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(n?', '+n:'');
+const m=L('metas'),p=m.length?Math.round(total(m,x=>+x.progresso||0)/m.length):0,t=L('tarefas'),hb=feitosHoje(()=>true);
+el.querySelector('#geral').innerHTML=`<h2>Meu progresso</h2><p class="nota">${falta===1?'Falta 1 dia':'Faltam '+falta+' dias'} para ${a.getFullYear()+1}. Média das metas: ${p}%</p>${barra(p,100)}<div class="num"><a href="#vida-tarefas"><b>${t.filter(x=>!x.feita).length}</b>tarefas em aberto</a><span><b>${hb[0]}/${hb[1]}</b>hábitos hoje</span><a href="#mundo-livros"><b>${L('leituras').filter(x=>x.tipo==='Livro'&&x.status==='Concluído').length}</b>livros lidos</a></div><button type="button" class="leve" onclick="buscar()">Buscar no planner</button>`}};
+const agenda0=agenda;
+agenda=()=>{const h=agenda0();if(U.modo!=='mes')return h;const m=U.mes&&U.dia.slice(0,7),nomes={tarefas:'Tarefas',compromissos:'Compromissos',aulas:'Aulas',entregas:'Entregas',contas:'Contas'};
+const cal=`<div class="fchips">${[['','Tudo'],...Object.entries(nomes)].map(([k,v])=>bt(v,'set|ft|'+k,(U.ft||'')===k?'':'leve')).join('')}</div><div class="cal mes">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(s=>`<small>${s}</small>`).join('')}${'<i></i>'.repeat((D(m+'-01').getDay()+6)%7)}${Array.from({length:fim(m)},(_,i)=>{const x=noMes(m,i+1),n=doDia(x).filter(a=>U.ft?a.tipo===U.ft:a.tipo!=='aulas').length;return bt(`${i+1}<em>${'•'.repeat(Math.min(n,3))}</em>`,'set|dia|'+x,(x===U.dia?'':'leve')+(x===HJ()?' hoje':''))}).join('')}</div>`;
+return h.replace(/<div class="cal">[\s\S]*?<\/div>/,()=>cal)};
+const livros0=VIEWS['mundo-livros'];
+if(livros0)VIEWS['mundo-livros']=el=>{const f=livros0(el);return()=>{f?.();const pad=el.querySelector('.pad');if(!pad||!Store.pronto)return;pad.querySelector('#meta-l')?.remove();
+const a=L('leituras').filter(x=>x.tipo==='Livro'),q=s=>a.filter(x=>x.status===s).length,meta=+PREF().metaLivros||12,notas=a.filter(x=>(x.nota||'').startsWith('★')),media=notas.length?(total(notas,x=>x.nota.length)/notas.length).toFixed(1).replace('.',','):'0';
+pad.insertAdjacentHTML('afterbegin',`<section class="cartao larga" id="meta-l"><h2>${q('Concluído')} de ${meta} livros</h2>${barra(Math.min(q('Concluído'),meta),meta)}<div class="num"><span><b>${q('Em andamento')}</b>lendo</span><span><b>${q('Quero ler')}</b>quero ler</span><span><b>${a.filter(x=>x.fav==='Sim').length}</b>favoritos</span><span><b>${notas.length?media+' ★':'sem'}</b>nota média</span></div><label>Minha meta de livros<input type="number" min="1" value="${meta}"></label></section>`);
+pad.querySelector('#meta-l input').onchange=e=>Store.gravar('perfil','pref',{...PREF(),metaLivros:Math.max(1,+e.target.value||12)})}};
+function buscar(){let d=$('#busca');if(!d){document.body.insertAdjacentHTML('beforeend','<dialog id="busca"><input aria-label="Buscar" placeholder="Buscar tarefas, compromissos, livros e metas"><div></div><form method="dialog"><button>Fechar</button></form></dialog>');d=$('#busca');
+d.querySelector('input').oninput=e=>{const q=e.target.value.trim().toLowerCase(),r=q?[['tarefas','vida-tarefas'],['compromissos','vida-plano-do-mes'],['leituras','mundo-livros'],['metas','vida']].flatMap(([c,u])=>L(c).map(x=>[x.texto||x.titulo||x.nome||'',u])).filter(x=>x[0].toLowerCase().includes(q)).slice(0,8):[];d.querySelector('div').innerHTML=r.map(([t,u])=>`<a href="#${u}">${esc(t)}</a>`).join('')||(q?'<p>Nada encontrado.</p>':'')};
+d.querySelector('div').onclick=e=>{if(e.target.closest('a'))d.close()}}d.showModal()}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();buscar()}});
+const lado=document.querySelector('#bloom-sidebar .marca');
+lado?.insertAdjacentHTML('afterend','<button type="button" class="leve buscar" onclick="buscar()">Buscar (Ctrl K)</button><a class="side-link" href="#vida-plano-do-mes">Calendário</a>');
+
+/* v7: menu lateral completo e painel do mês */
+const S=$('#bloom-sidebar'),item=(h,t)=>`<a class="side-link" href="#${h}">${t}</a>`;
+S.innerHTML=`<div class="marca">My Bloom<small>Planner</small></div><button type="button" class="leve buscar" onclick="buscar()">Buscar</button>${item('inicio','Início')}${item('vida-plano-do-mes','Calendário')}${item('vida-tarefas','Tarefas')}`+Object.entries(AREAS).map(([k,a])=>`<details data-k="${k}"><summary>${a.nome}</summary>${item(k,'Visão geral')}${a.modulos.filter(m=>m!=='Plano do mês'&&m!=='Tarefas').map(m=>item(k+'-'+slug(m),m)).join('')}</details>`).join('');
+document.body.insertAdjacentHTML('beforeend','<button type="button" id="menu-b" aria-label="Abrir menu" aria-expanded="false">☰</button><div id="veu"></div>');
+const menu=v=>{document.body.classList.toggle('menu',v);$('#menu-b').setAttribute('aria-expanded',v)};
+$('#menu-b').onclick=()=>menu(true);$('#veu').onclick=()=>menu(false);
+S.addEventListener('click',e=>{if(e.target.closest('a,.buscar'))menu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+const marcar=()=>{const h=location.hash.slice(1)||'inicio';S.querySelectorAll('a').forEach(l=>l.hash==='#'+h?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));const d=S.querySelector(`details[data-k="${h.split('-')[0]}"]`);if(d)d.open=true};
+addEventListener('hashchange',marcar);marcar();
+const inicio1=VIEWS.inicio;
+VIEWS.inicio=el=>{const f=inicio1(el),g=el.querySelector('#geral');g.classList.remove('larga');g.insertAdjacentHTML('afterend','<section class="cartao" id="mes"></section>');
+return()=>{f?.();const m=HJ().slice(0,7);el.querySelector('#mes').innerHTML=`<h2>Este mês</h2><div class="num"><a href="#vida-tarefas"><b>${L('tarefas').filter(x=>x.feita&&x.feitaEm?.startsWith(m)).length}</b>tarefas feitas</a><a href="#vida-saude"><b>${L('exercicios').filter(x=>x.data?.startsWith(m)).length}</b>treinos</a><a href="#mundo-livros"><b>${L('leituras').filter(x=>x.status==='Em andamento').length}</b>lendo agora</a></div>`}};
 addEventListener('hashchange',rotear);
 Store.assinar(()=>atualizar?.());
 rotear();
